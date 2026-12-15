@@ -1,81 +1,93 @@
-# 📱 Contactly - Offline-First Contact Management App
+<p align="center">
+  <img src="assets/icons/Light.png" width="112" alt="Contactly app icon">
+</p>
 
-## 🚀 Overview
-Contactly is a **React Native (Expo) application** that provides offline-first functionality using **SQLite** for local data storage and **Supabase** for authentication. The app supports **offline login**, **scheduled notifications**, and **syncing data when online**.
+<h1 align="center">Contactly</h1>
 
-## 🛠️ Tech Stack
-- **React Native (Expo)** - For cross-platform mobile development.
-- **SQLite (expo-sqlite)** - Offline database for storing user data.
-- **Supabase** - Authentication and backend services.
-- **expo-secure-store** - Securely stores user sessions for offline login.
-- **expo-notifications** - Scheduled push notifications.
-- **@react-native-community/netinfo** - Network status monitoring.
+<p align="center">
+  <b>Your contacts, with the context: what you talked about, and when to get in touch again.</b><br>
+  A small personal CRM for the phone that keeps working without a connection.
+</p>
 
-## ⚙️ Setup & Installation
+<p align="center">
+  <img src="https://img.shields.io/badge/Expo-SDK%2054-000020?logo=expo&logoColor=white" alt="Expo SDK 54">
+  <img src="https://img.shields.io/badge/React%20Native-0.81-61DAFB?logo=react&logoColor=black" alt="React Native 0.81">
+  <img src="https://img.shields.io/badge/Supabase-auth-3FCF8E?logo=supabase&logoColor=white" alt="Supabase auth">
+  <img src="https://img.shields.io/badge/SQLite-offline-003B57?logo=sqlite&logoColor=white" alt="SQLite offline">
+</p>
 
-### 1️⃣ Clone the Repository
-```sh
-git clone https://github.com/your-repo/contactly.git
+---
+
+## What it does
+
+The phone's address book stores a number. Contactly adds what is around it: a category, notes, past calls
+and meetings, and a reminder for the next one.
+
+- **Contacts** from the phone's address book, with categories (Family, Work, Friends, Clients or your own)
+  and notes.
+- **Activity timeline** for each contact: calls, messages, meetings, e-mails and notes.
+- **Reminders** with notifications an hour before, 15 minutes before and at the time of the activity.
+- **Calendar view** of everything planned, with export to the phone's calendar.
+- **Sharing and export** of your data, including PDF.
+- **Sign-in** with e-mail or Google, and an optional Face ID or fingerprint lock.
+- **Light and dark theme**, and a short introduction on the first start.
+
+## How offline works
+
+```mermaid
+flowchart LR
+  UI[Screens] --> DB[(SQLite<br>on the phone)]
+  UI --> OM[Offline manager]
+  OM -- online --> SB[(Supabase)]
+  OM -- offline --> Q[Saved queue]
+  Q -- connection is back --> SB
+```
+
+- Contacts, activities and categories are stored on the phone, separately for each user.
+- Changes made offline that belong on the server wait in a queue that survives a restart, and are sent
+  when the connection returns. A failed item stays in the queue instead of being lost.
+- The signed-in session is kept on the device, so the app opens without a connection too.
+
+## Tech stack
+
+| Area | Tools |
+|---|---|
+| App | Expo SDK 54, React Native 0.81, Expo Router, TypeScript |
+| Local data | expo-sqlite, expo-secure-store, AsyncStorage |
+| Backend | Supabase (accounts, profiles, push tokens) |
+| Device | expo-contacts, expo-notifications, expo-calendar, expo-local-authentication |
+
+## Getting started
+
+```bash
+git clone https://github.com/mprtenjaca/contactly.git
 cd contactly
+npm install
+cp .env.example .env
 ```
 
-### 2️⃣ Install Dependencies
-```sh
-npm install  # or yarn install
-```
-
-### 3️⃣ Set Up Supabase
-- Create an account on **[Supabase](https://supabase.com/)**.
-- Set up authentication (email/password) in **Supabase Auth**.
-- Get your **SUPABASE_URL** and **SUPABASE_ANON_KEY** from the dashboard.
-- Create a `.env` file and add:
+Create a project on [Supabase](https://supabase.com), turn on e-mail sign-in, and put its address and
+public key into `.env`:
 
 ```env
-SUPABASE_URL=https://your-supabase-url.supabase.co
+SUPABASE_URL=https://your-project.supabase.co
 SUPABASE_ANON_KEY=your-anon-key
 ```
 
-### 4️⃣ Set Up SQLite Database
-The app automatically creates and initializes a local SQLite database on the first launch.
+Then build and run it on a device or an emulator:
 
-### 5️⃣ Run the App
-```sh
-npx expo start
+```bash
+npm run android
+npm run ios          # macOS; needs your own GoogleService-Info.plist in the project root
 ```
 
-## 🔐 Authentication (Online & Offline Login)
-- Uses **Supabase Auth** for user authentication.
-- **Stores session securely** using `expo-secure-store` for offline login.
-- **Restores session** when the app is restarted without internet.
+The SQLite database is created on the first start.
 
-### Offline Login Flow:
-1. On the first login (while online), the app stores the session.
-2. If the user is offline, it retrieves the session and allows access.
+## Project structure
 
-## 📂 Local Storage (SQLite)
-- **User data** is stored locally using `expo-sqlite`.
-- Queries are **queued** when offline and synced when the app goes online.
-
-## 🔔 Scheduled Notifications
-- Uses `expo-notifications` to schedule reminders.
-- Sends **3 notifications per event** (30 min, 15 min, and event time).
-
-### Example:
-```ts
-await Notifications.scheduleNotificationAsync({
-  content: {
-    title: "Reminder: Meeting in 30 minutes",
-    body: "Your scheduled meeting is coming up soon!",
-    sound: "default",
-  },
-  trigger: { date: notificationDate },
-});
 ```
-
-## 🔄 Offline Syncing
-- **Detects network status** using `@react-native-community/netinfo`.
-- **Queues API calls** when offline and syncs when back online.
-
----
-🚀 **Built with love using Expo, SQLite, and Supabase!**
-
+app/            routes: sign-in and onboarding, tabs (contacts, recents, reminders, profile), contact page
+components/     screens, modals and illustrations
+services/       database, sign-in, sync queue, notifications, biometrics
+context/        signed-in user and theme
+```
